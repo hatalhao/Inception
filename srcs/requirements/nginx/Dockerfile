@@ -1,0 +1,5 @@
+FROM nginx:1.28
+
+
+
+EXPOSE 9000
