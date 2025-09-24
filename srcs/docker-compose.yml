@@ -3,6 +3,7 @@ services:
     build: ./requirements/nginx/
     ports:
       - 1337:9000
+      #Host Part of the Port: To Be Modified into 443 
     environment:
       DOMAIN_NAME: ${DOMAIN_NAME}
     volumes:
@@ -10,6 +11,8 @@ services:
       - /home/hatalhao/Inception/srcs/requirements/nginx/conf:/etc/nginx/conf.d
     tty: true
     stdin_open: true
+    depends_on:
+      - wordpress
 
   # mariadb:
   #   build: ./requirements/mariadb/
@@ -23,9 +26,7 @@ services:
   wordpress:
     build: ./requirements/wordpress/
     ports:
-      - 1338:9000
-    depends_on:
-      - nginx
+      - 9000
 
 networks:
   nginx:

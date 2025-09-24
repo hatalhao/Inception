@@ -1,4 +1,4 @@
-FROM nginx:1.27-alpine
+FROM nginx:alpine3.22
 
 WORKDIR /app/
 
