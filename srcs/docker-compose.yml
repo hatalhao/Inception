@@ -2,12 +2,12 @@ services:
   nginx:
     build: ./requirements/nginx/
     ports:
-      - 1337:9000
+      - 443:9000
       #Host Part of the Port: To Be Modified into 443 
     environment:
       DOMAIN_NAME: ${DOMAIN_NAME}
     volumes:
-      - /home/hatalhao/data:/app/
+      - /home/hatalhao/data:/home/app/
       - /home/hatalhao/Inception/srcs/requirements/nginx/conf:/etc/nginx/conf.d
     tty: true
     stdin_open: true
@@ -32,4 +32,4 @@ networks:
   nginx:
     driver: bridge
   wordpress:
-    driver: bridge  
+    driver: bridge
