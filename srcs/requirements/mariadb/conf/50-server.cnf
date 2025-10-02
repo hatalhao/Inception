@@ -1,0 +1,89 @@
+# =============================================================================
+# MARIADB SERVER CONFIGURATION FOR INCEPTION PROJECT
+# =============================================================================
+# This configuration enables MariaDB to accept connections from other containers
+# while maintaining security and performance for WordPress.
+
+[mysqld]
+# =============================================================================
+# BASIC SERVER SETTINGS
+# =============================================================================
+# Run MariaDB as mysql user for security
+user = mysql
+
+# Process ID file location
+pid-file = /var/run/mysqld/mysqld.pid
+
+# Socket file for local connections
+socket = /var/run/mysqld/mysqld.sock
+
+# Port for network connections - REQUIRED for inter-container communication
+# WordPress container will connect to this port
+port = 3306
+
+# Base installation directory
+basedir = /usr
+
+# Database files directory (will be mounted as volume for persistence)
+datadir = /var/lib/mysql
+
+# Temporary files directory
+tmpdir = /tmp
+
+# Language/locale messages directory
+lc-messages-dir = /usr/share/mysql
+
+# =============================================================================
+# NETWORK SETTINGS - CRITICAL FOR INCEPTION PROJECT
+# =============================================================================
+# Bind to all interfaces (0.0.0.0) - REQUIRED for Docker networking
+# This allows the WordPress container to connect from different IP addresses
+# Default MariaDB binds only to localhost (127.0.0.1) which blocks containers
+bind-address = 0.0.0.0
+
+# =============================================================================
+# PERFORMANCE TUNING
+# =============================================================================
+# Key buffer size for MyISAM tables (16MB is good for small deployments)
+key_buffer_size = 16M
+
+# Maximum packet size for large WordPress media uploads
+max_allowed_packet = 16M
+
+# Stack size per thread (192KB is default, sufficient for most queries)
+thread_stack = 192K
+
+# Number of threads to cache for reuse (8 is good for small sites)
+thread_cache_size = 8
+
+# =============================================================================
+# QUERY CACHE CONFIGURATION
+# =============================================================================
+# Maximum size of individual cached queries (1MB limit)
+query_cache_limit = 1M
+
+# Total size of query cache (16MB for small WordPress sites)
+query_cache_size = 16M
+
+# =============================================================================
+# LOGGING CONFIGURATION
+# =============================================================================
+# General query log file (for debugging)
+general_log_file = /var/log/mysql/mysql.log
+
+# Enable general logging (useful for development, disable in production)
+general_log = 1
+
+# Error log file location
+log_error = /var/log/mysql/error.log
+
+# =============================================================================
+# SECURITY SETTINGS - CRITICAL FOR INCEPTION PROJECT
+# =============================================================================
+# Enable network connections - REQUIRED for Docker containers
+# skip-networking = true would disable network access (bad for containers)
+skip-networking = false
+
+# Don't skip bind address - REQUIRED for multi-container setup
+# This ensures MariaDB respects the bind-address setting above
+skip-bind-address = false

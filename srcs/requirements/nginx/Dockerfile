@@ -1,7 +1,14 @@
 FROM nginx:alpine
 
-WORKDIR /home/app/
+RUN apk update && apk upgrade && \
+    apk add --no-cache vim curl openssl && rm -rf /var/cache/apk/*
 
-RUN apk upgrade && apk add vim curl
+RUN mkdir -p /etc/ssl/certs /etc/ssl/private
 
-EXPOSE 9000
+RUN mkdir -p /var/www/html && chown -R nginx:nginx /var/www/html
+
+# Will need to add a 50x directory containing 50x pages
+
+EXPOSE 443
+
+CMD ["nginx", "-g", "daemon off;"]

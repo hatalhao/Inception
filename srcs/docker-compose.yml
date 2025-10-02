@@ -1,35 +1,112 @@
+name: "inception"
+
 services:
   nginx:
     build: ./requirements/nginx/
     ports:
-      - 443:9000
-      #Host Part of the Port: To Be Modified into 443 
+      - "443:443"
     environment:
       DOMAIN_NAME: ${DOMAIN_NAME}
     volumes:
-      - /home/hatalhao/data:/home/app/
-      - /home/hatalhao/Inception/srcs/requirements/nginx/conf:/etc/nginx/conf.d
-    tty: true
-    stdin_open: true
+      - ./requirements/nginx/conf:/etc/nginx/conf.d
+      - wordpress_data:/var/www/html
+      - ../secrets/cert.pem:/etc/ssl/certs/cert.pem:ro
+      - ../secrets/key.pem:/etc/ssl/private/key.pem:ro
+    networks:
+      - inception
     depends_on:
       - wordpress
+    healthcheck:
+      test: ["CMD", "curl", "-f", "https://hatalhao.42.fr"]
+      interval: 1m30s
+      timeout: 30s
+      retries: 5
+      start_period: 30s
+    restart: on-failure
 
-  # mariadb:
-  #   build: ./requirements/mariadb/
-  #   ports:
-  #     - 3306
-  #   environment:
-  #     MYSQL_USER: ${MYSQL_USER}
-  #     MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-  #     MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
-  
+  mariadb:
+    build: ./requirements/mariadb/
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - inception
+    restart: unless-stopped
+
   wordpress:
     build: ./requirements/wordpress/
+    environment:
+      WORDPRESS_DB_HOST: mariadb
+      WORDPRESS_DB_NAME: ${MYSQL_DATABASE}
+      WORDPRESS_DB_USER: ${MYSQL_USER}
+      WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD}
+      DOMAIN_NAME: ${DOMAIN_NAME}
+      WP_ADMIN_USER: ${WP_ADMIN_USER}
+      WP_ADMIN_PASSWORD: ${WP_ADMIN_PASSWORD}
+      WP_ADMIN_EMAIL: ${WP_ADMIN_EMAIL}
+    volumes:
+      - wordpress_data:/var/www/html
+    networks:
+      - inception
+    depends_on:
+      - mariadb
+    restart: on-failure
+
+  ftp:
+    build: ./requirements/ftp/
     ports:
-      - 9000
+      - "21:21"
+      - "21100-21110:21100-21110"
+    environment:
+      FTP_USER_PASSWORD: ${FTP_USER_PASSWORD}
+    volumes:
+      - wordpress_data:/var/www/html:ro
+    networks:
+      - inception
+    depends_on:
+      - wordpress
+    restart: on-failure
+  
+  redis:
+    build: ./requirements/redis/
+    
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    
+    networks:
+      - inception
+    
+    restart: unless-stopped
+
+  adminer:
+    build: ./requirements/adminer/
+    ports:
+      - "8080:8080"
+    networks:
+      - inception
+    depends_on:
+      - mariadb
+    restart: on-failure
+
+volumes:
+  wordpress_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/${USER}/data/wordpress
+  
+  mariadb_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/${USER}/data/mariadb
 
 networks:
-  nginx:
-    driver: bridge
-  wordpress:
+  inception:
     driver: bridge
