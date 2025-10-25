@@ -1,6 +1,20 @@
-FROM adminer:standalone
+FROM alpine:3.20
+
+RUN apk add --no-cache \
+    php83 \
+    php83-session \
+    php83-mysqli \
+    php83-pgsql \
+    php83-sqlite3 \
+    php83-json \
+    php83-mbstring \
+    wget
+
+RUN mkdir -p /var/www/html
+
+RUN wget -O /var/www/html/adminer.php https://www.adminer.org/latest.php && \
+    chmod 644 /var/www/html/adminer.php
 
 EXPOSE 8080
 
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider https://hatalhao.42.fr:8080 || exit 1
+CMD ["php83", "-S", "127.0.0.1:8080", "-t", "/var/www/html"]

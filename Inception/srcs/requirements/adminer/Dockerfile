@@ -1,4 +1,0 @@
-FROM alpine:3.20
-
-EXPOSE 8080
-

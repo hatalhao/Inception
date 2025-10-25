@@ -1,18 +1,18 @@
-FROM wordpress:php8.4-fpm
+FROM alpine:3.20
 
-# Install required packages
-RUN apt-get update && apt-get install -y \
-    curl \
-    && rm -rf /var/lib/apt/lists/*
 
-# Copy setup script
-COPY tools/setup-wordpress.sh /usr/local/bin/setup-wordpress.sh
-RUN chmod +x /usr/local/bin/setup-wordpress.sh
+RUN apk update && apk upgrade && apk add --no-cache \
+	php83 php83-fpm php83-mysqli php83-json \
+	php83-curl php83-dom php83-exif php83-phar \
+	php83-fileinfo php83-mbstring wget \
+	php83-openssl php83-xml php83-zip curl \
+	mariadb-client netcat-openbsd
 
-# Set working directory
 WORKDIR /var/www/html
+
+COPY ./tools/setup-wordpress.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/setup-wordpress.sh
 
 EXPOSE 9000
 
-# Use our setup script as entrypoint
-CMD ["/usr/local/bin/setup-wordpress.sh"]
+ENTRYPOINT ["/usr/local/bin/setup-wordpress.sh"]

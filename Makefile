@@ -3,10 +3,10 @@
 all: build up
 
 build:
-	cd srcs && docker compose build
+	docker compose -f srcs/docker-compose.yml build --no-cache
 
 up:
-	cd srcs && docker compose up -d --remove-orphans
+	docker compose -f srcs/docker-compose.yml up -d --remove-orphans
 
 down:
 	cd srcs && docker compose down

@@ -1,10 +1,18 @@
-FROM mariadb:lts
+FROM alpine:3.20
 
-RUN apt-get update && apt-get install -y \
-    vim && rm -rf /var/lib/apt/lists/*
+RUN apk update && apk upgrade && \
+    apk add --no-cache mariadb mariadb-client
 
-RUN mkdir -p /etc/mysql/conf.d
+# RUN mkdir -p /etc/mysql/conf.d
 
-COPY conf/50-server.cnf /etc/mysql/conf.d/
+COPY conf/50-server.cnf /etc/my.cnf.d/
+
+RUN cat /etc/my.cnf.d/50-server.cnf > /etc/my.cnf.d/mariadb-server.cnf
+
+COPY conf/mariadb-entrypoint.sh /usr/local/bin/
+
+RUN chmod +x /usr/local/bin/mariadb-entrypoint.sh
+
+ENTRYPOINT [ "/usr/local/bin/mariadb-entrypoint.sh" ]
 
 EXPOSE 3306

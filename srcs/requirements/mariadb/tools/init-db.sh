@@ -1,6 +1,5 @@
-#!/bin/bash
+#!/bin/sh
 
-# Wait for MariaDB to be ready
 echo "Waiting for MariaDB to start..."
 until mariadb-admin ping -h localhost --silent; do
     sleep 1
