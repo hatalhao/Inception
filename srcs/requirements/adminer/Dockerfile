@@ -10,6 +10,8 @@ RUN apk add --no-cache \
     php83-mbstring \
     wget
 
+WORKDIR /var/www/html/
+
 RUN mkdir -p /var/www/html
 
 RUN wget -O /var/www/html/adminer.php https://www.adminer.org/latest.php && \
@@ -17,4 +19,4 @@ RUN wget -O /var/www/html/adminer.php https://www.adminer.org/latest.php && \
 
 EXPOSE 8080
 
-CMD ["php83", "-S", "127.0.0.1:8080", "-t", "/var/www/html"]
+CMD ["php83", "-S", "0.0.0.0:8080", "-t", "/var/www/html"]
