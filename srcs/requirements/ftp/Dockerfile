@@ -1,16 +1,9 @@
 FROM alpine:3.20
 
-RUN apk add --no-cache \
-    vsftpd \
-    shadow \
-    && rm -rf /var/cache/apk/*
-
-RUN adduser -D -h /var/ftp/ftpuser -s /bin/ash ftpuser
-
-RUN mkdir -p /var/ftp/ftpuser && \
-    chown ftpuser:ftpuser /var/ftp/ftpuser && \
-    mkdir -p /etc/vsftpd && \
-    mkdir -p /var/log
+RUN apk add --no-cache vsftpd shadow && rm -rf /var/cache/apk/* && \
+    mkdir -p /var/ftp/ftpuser /etc/vsftpd /var/log && \
+    adduser -D -h /var/ftp/ftpuser -s /bin/ash ftpuser && \
+    chown ftpuser:ftpuser /var/ftp/ftpuser
 
 COPY conf/vsftpd.conf /etc/vsftpd/vsftpd.conf
 COPY tools/setup-ftp.sh /usr/local/bin/setup-ftp.sh
