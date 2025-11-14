@@ -3,7 +3,7 @@
 all: build up
 
 build:
-	docker compose -f srcs/docker-compose.yml build --no-cache
+	docker compose -f srcs/docker-compose.yml build
 
 up:
 	docker compose -f srcs/docker-compose.yml up -d --remove-orphans
@@ -23,6 +23,10 @@ re: fclean all
 
 logs:
 	cd srcs && docker compose logs -f
+
+data:
+	sudo rm -rf ~/data/mariadb/*
+	sudo rm -rf ~/data/wordpress/*
 
 ps:
 	cd srcs && docker compose ps
