@@ -1,7 +1,7 @@
 FROM alpine:3.20
 
 RUN apk add --no-cache vsftpd shadow && rm -rf /var/cache/apk/* && \
-    mkdir -p /var/ftp/ftpuser /etc/vsftpd /var/log && \
+    mkdir -p /var/ftp/ftpuser/uploads /etc/vsftpd /var/log && \
     adduser -D -h /var/ftp/ftpuser -s /bin/ash ftpuser && \
     chown ftpuser:ftpuser /var/ftp/ftpuser
 

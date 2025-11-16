@@ -4,4 +4,7 @@
 *.pdf
 secrets/
 *.txt
+*.pem
+*.key
+*.crt
 

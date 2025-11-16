@@ -9,24 +9,24 @@ up:
 	docker compose -f srcs/docker-compose.yml up -d --remove-orphans
 
 down:
-	cd srcs && docker compose down
+	docker compose -f srcs/docker-compose.yml down
 
 clean: down
-	cd srcs && docker compose down --volumes --remove-orphans
+	docker compose -f srcs/docker-compose.yml down --volumes --remove-orphans
 	docker system prune -f
 
 fclean: clean
-	cd srcs && docker compose down --volumes --remove-orphans --rmi all
+	docker compose -f srcs/docker-compose.yml down --volumes --remove-orphans --rmi all
 	docker system prune -af --volumes
 
 re: fclean all
 
 logs:
-	cd srcs && docker compose logs -f
+	docker compose -f srcs/docker-compose.yml logs -f
 
 data:
 	sudo rm -rf ~/data/mariadb/*
 	sudo rm -rf ~/data/wordpress/*
 
 ps:
-	cd srcs && docker compose ps
+	docker compose -f srcs/docker-compose.yml ps

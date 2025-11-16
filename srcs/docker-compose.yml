@@ -2,6 +2,7 @@ name: "inception"
 
 services:
   nginx:
+    container_name: nginx
     build: ./requirements/nginx/
     ports:
       - "443:443"
@@ -9,8 +10,8 @@ services:
       DOMAIN_NAME: ${DOMAIN_NAME}
     volumes:
       - wordpress_data:/var/www/html
-      - ../secrets/cert.pem:/etc/ssl/certs/cert.pem:ro
-      - ../secrets/key.pem:/etc/ssl/private/key.pem:ro
+      - ../secrets/myCA.crt:/etc/ssl/certs/myCert.crt:ro
+      - ../secrets/myCA.key:/etc/ssl/private/myKey.key:ro
     networks:
       - inception
     depends_on:
@@ -25,6 +26,7 @@ services:
     restart: unless-stopped
 
   mariadb:
+    container_name: mariadb
     build: ./requirements/mariadb/
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE}
@@ -44,9 +46,10 @@ services:
     restart: unless-stopped
 
   wordpress:
+    container_name: wordpress
     build: ./requirements/wordpress/
     environment:
-      WORDPRESS_DB_HOST: mariadb
+      MYSQL_DATABASE: mariadb
       WORDPRESS_DB_NAME: ${MYSQL_DATABASE}
       WORDPRESS_DB_USER: ${MYSQL_USER}
       WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD}
@@ -70,6 +73,7 @@ services:
     restart: unless-stopped
 
   ftp:
+    container_name: ftp
     build: ./requirements/ftp/
     environment:
       FTP_USER_PASSWORD: ${FTP_USER_PASSWORD}
@@ -78,16 +82,18 @@ services:
     networks:
       - inception
     depends_on:
-      - wordpress
+      wordpress:
+        condition: service_healthy
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "netstat", "-ln", "|", "grep :21"]
       interval: 30s
       timeout: 10s
       retries: 5
-      start_period: 50s
+      start_period: 40s
   
   redis:
+    container_name: redis
     build: ./requirements/redis/
     
     environment:
@@ -96,27 +102,33 @@ services:
     networks:
       - inception
     
+    depends_on:
+      wordpress:
+        condition: service_healthy
+
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 30s
       timeout: 10s
       retries: 5
-      start_period: 50s
+      start_period: 40s
 
   adminer:
+    container_name: adminer
     build: ./requirements/adminer/
     networks:
       - inception
     depends_on:
-      - mariadb
+      mariadb:
+        condition: service_healthy
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/adminer.php"]
       interval: 30s
       timeout: 10s
       retries: 5
-      start_period: 50s
+      start_period: 40s
 
 volumes:
   wordpress_data:
