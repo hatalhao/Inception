@@ -10,8 +10,8 @@ services:
       DOMAIN_NAME: ${DOMAIN_NAME}
     volumes:
       - wordpress_data:/var/www/html
-      - ../secrets/myCA.crt:/etc/ssl/certs/myCert.crt:ro
-      - ../secrets/myCA.key:/etc/ssl/private/myKey.key:ro
+      - ../secrets/hatalhao.42.fr+3.pem:/etc/ssl/certs/myCert.crt:ro
+      - ../secrets/hatalhao.42.fr+3-key.pem:/etc/ssl/private/myKey.key:ro
     networks:
       - inception
     depends_on:
