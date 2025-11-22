@@ -18,7 +18,7 @@ services:
       wordpress:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-k", "https://hatalhao.42.fr"]
+      test: ["CMD", "curl", "--cacert", "/etc/ssl/certs/myCert.crt", "https://hatalhao.42.fr"]
       interval: 1m30s
       timeout: 30s
       retries: 5
