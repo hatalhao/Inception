@@ -1,6 +1,5 @@
 FROM alpine:3.20
 
-
 RUN apk update && apk upgrade && apk add --no-cache \
 	php83 php83-fpm php83-mysqli php83-json \
 	php83-curl php83-dom php83-exif php83-phar \

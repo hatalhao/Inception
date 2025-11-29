@@ -1,0 +1,14 @@
+# Git files
+.git
+.gitignore
+
+# Documentation
+*.md
+README*
+
+# IDE files
+.vscode/
+
+# Temporary files
+*.tmp
+*.log

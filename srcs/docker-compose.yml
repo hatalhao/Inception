@@ -145,6 +145,8 @@ volumes:
       o: bind
       device: /home/${USER}/data/mariadb
 
+# Will need to add secrets
+
 networks:
   inception:
     driver: bridge

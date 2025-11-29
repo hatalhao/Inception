@@ -8,6 +8,8 @@ build:
 up:
 	docker compose -f srcs/docker-compose.yml up -d --remove-orphans
 
+#update:
+
 down:
 	docker compose -f srcs/docker-compose.yml down
 
