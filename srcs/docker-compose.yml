@@ -8,17 +8,19 @@ services:
       - "443:443"
     environment:
       DOMAIN_NAME: ${DOMAIN_NAME}
+    secrets:
+      - cert_secret
+      - cert_key_secret
+    
     volumes:
       - wordpress_data:/var/www/html
-      - ../secrets/hatalhao.42.fr+3.pem:/etc/ssl/certs/myCert.crt:ro
-      - ../secrets/hatalhao.42.fr+3-key.pem:/etc/ssl/private/myKey.key:ro
     networks:
       - inception
     depends_on:
       wordpress:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "--cacert", "/etc/ssl/certs/myCert.crt", "https://hatalhao.42.fr"]
+      test: ["CMD", "curl", "--cacert", "/run/secrets/cert_secret", "https://hatalhao.42.fr"]
       interval: 1m30s
       timeout: 30s
       retries: 5
@@ -85,6 +87,7 @@ services:
       wordpress:
         condition: service_healthy
     restart: unless-stopped
+    stop_signal: SIGKILL
     healthcheck:
       test: ["CMD-SHELL", "netstat", "-ln", "|", "grep :21"]
       interval: 30s
@@ -123,12 +126,31 @@ services:
       mariadb:
         condition: service_healthy
     restart: unless-stopped
+    secrets:
+      - cert_secret
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/adminer.php"]
       interval: 30s
       timeout: 10s
       retries: 5
       start_period: 40s
+    stop_signal: SIGKILL
+
+  website:
+    container_name: website
+    build: ./requirements/website/
+    networks:
+      - inception
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "--cacert", "/run/secrets/cert_secret", "https://hatalhao.42.fr"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    stop_signal: SIGKILL
+    ports:
+     - "80"
 
 volumes:
   wordpress_data:
@@ -146,6 +168,23 @@ volumes:
       device: /home/${USER}/data/mariadb
 
 # Will need to add secrets
+
+secrets:
+  ftp_secret:
+    file: ../secrets/ftp_secret
+  redis_secret:
+    file: ../secrets/redis_secret
+  wordpress_secret:
+    file: ../secrets/wordpress_secret
+  cert_secret:
+    file: ../secrets/myCA.crt
+  cert_key_secret:
+    file: ../secrets/myCA.key
+  db_root_password:
+    file: ../secrets/db_root_password.txt
+  db_password:
+    file: ../secrets/db_password.txt
+  
 
 networks:
   inception:

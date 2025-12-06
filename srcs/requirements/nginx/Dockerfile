@@ -8,6 +8,7 @@ RUN apk update && apk upgrade && \
 COPY ./conf/nginx.conf /etc/nginx/nginx.conf
 COPY ./conf/default.conf /etc/nginx/http.d/default.conf
 
+# RUN cp /run/secrets/cert_secret
 RUN chown -R nginx:nginx /etc/nginx/nginx.conf /etc/nginx/http.d/default.conf
 
 EXPOSE 443
