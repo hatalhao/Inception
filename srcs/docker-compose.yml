@@ -79,8 +79,11 @@ services:
     build: ./requirements/ftp/
     environment:
       FTP_USER_PASSWORD: ${FTP_USER_PASSWORD}
+    ports:
+      - "21:21"
+      - "50000-51000:50000-51000"
     volumes:
-      - wordpress_data:/var/www/html:rw
+      - wordpress_data:/var/www/wordpress
     networks:
       - inception
     depends_on:
