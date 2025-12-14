@@ -6,12 +6,6 @@ echo "Downloading WP-CLI..."
 wget https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -O /usr/local/bin/wp
 chmod +x /usr/local/bin/wp
 
-echo "Waiting for database to be ready..."
-while ! nc -z mariadb 3306; do
-    sleep 1
-done
-echo "Database is ready!"
-
 cd /var/www/html
 
 if [ ! -f wp-config.php ]; then
@@ -26,7 +20,7 @@ if [ ! -f wp-config.php ]; then
         --dbuser="${WORDPRESS_DB_USER}" \
         --dbpass="${WORDPRESS_DB_PASSWORD}" \
         --dbhost="${MYSQL_DATABASE}" \
-        --allow-root
+        --allow-root || echo "Failed to create wp-config.php"
     
     echo "Installing WordPress site..."
     wp core install \
@@ -35,18 +29,18 @@ if [ ! -f wp-config.php ]; then
         --admin_user="${WP_ADMIN_USER}" \
         --admin_password="${WP_ADMIN_PASSWORD}" \
         --admin_email="${WP_ADMIN_EMAIL}" \
-        --allow-root
+        --allow-root || echo "Failed to install WordPress core"
     
     wp user create "${WP_USER}" "${WP_USER_EMAIL}" --role=author --user_pass="${WP_USER_PASSWORD}" --allow-root || echo "Failed to create regular user"
 
-    sed -i 's/listen = 127.0.0.1:9000/listen = 9000/g' /etc/php*/php-fpm.d/www.conf
-    sed -i 's/user = nobody/user = wpuser/g' /etc/php*/php-fpm.d/www.conf
-    sed -i 's/group = nobody/group = wpuser/g' /etc/php*/php-fpm.d/www.conf
+    sed -i 's/listen = 127.0.0.1:9000/listen = 9000/g' /etc/php*/php-fpm.d/www.conf || echo "Failed to set PHP-FPM listen address"
+    sed -i 's/user = nobody/user = wpuser/g' /etc/php*/php-fpm.d/www.conf || echo "Failed to set PHP-FPM user"
+    sed -i 's/group = nobody/group = wpuser/g' /etc/php*/php-fpm.d/www.conf || echo "Failed to set PHP-FPM group"
 
     echo "Configuring PHP upload limits..."
-    sed -i 's/upload_max_filesize = .*/upload_max_filesize = 64M/g' /etc/php*/php.ini
-    sed -i 's/post_max_size = .*/post_max_size = 64M/g' /etc/php*/php.ini
-    sed -i 's/max_execution_time = .*/max_execution_time = 300/g' /etc/php*/php.ini
+    sed -i 's/upload_max_filesize = .*/upload_max_filesize = 64M/g' /etc/php*/php.ini || echo "Failed to set upload_max_filesize"
+    sed -i 's/post_max_size = .*/post_max_size = 64M/g' /etc/php*/php.ini || echo "Failed to set post_max_size"
+    sed -i 's/max_execution_time = .*/max_execution_time = 300/g' /etc/php*/php.ini || echo "Failed to set max_execution_time"
 
 
     echo "Configuring Redis settings in wp-config.php..."
@@ -63,7 +57,7 @@ if [ ! -f wp-config.php ]; then
     wp config set FS_METHOD 'direct' --allow-root || echo "Failed to set FS_METHOD"
 
     wp plugin is-installed redis-cache --allow-root || wp plugin install redis-cache --allow-root
-    wp plugin activate redis-cache --allow-root
+    wp plugin activate redis-cache --allow-root || echo "Failed to activate Redis object cache plugin"
     wp redis enable --allow-root || echo "Failed to enable Redis object cache"
 
     echo "Setting file permissions..."
@@ -77,10 +71,6 @@ if [ ! -f wp-config.php ]; then
 else
     echo "WordPress already installed, skipping setup..."
 fi
-
-while ! nc -z redis 6379; do
-    sleep 1
-done
 
 echo "Starting PHP-FPM..."
 exec php-fpm83 -F

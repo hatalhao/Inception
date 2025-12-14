@@ -207,8 +207,10 @@ secrets:
     file: ../secrets/ftp_secret
   redis_secret:
     file: ../secrets/redis_secret
-  wordpress_secret:
-    file: ../secrets/wordpress_secret
+  wordpress_user_secret:
+    file: ../secrets/wordpress_user_secret
+  wordpress_admin_secret:
+    file: ../secrets/wordpress_admin_secret
   cert_secret:
     file: ../secrets/myCA.crt
   cert_key_secret:
