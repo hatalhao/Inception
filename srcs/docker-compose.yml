@@ -59,12 +59,16 @@ services:
       WP_ADMIN_USER: ${WP_ADMIN_USER}
       WP_ADMIN_PASSWORD: ${WP_ADMIN_PASSWORD}
       WP_ADMIN_EMAIL: ${WP_ADMIN_EMAIL}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      FTP_USER_PASSWORD: ${FTP_USER_PASSWORD}
     volumes:
       - wordpress_data:/var/www/html
     networks:
       - inception
     depends_on:
       mariadb:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "pgrep php-fpm83 || exit 1"]
@@ -81,7 +85,7 @@ services:
       FTP_USER_PASSWORD: ${FTP_USER_PASSWORD}
     ports:
       - "21:21"
-      - "50000-51000:50000-51000"
+      - "40000-40100:40000-40100"
     volumes:
       - wordpress_data:/var/www/wordpress
     networks:
@@ -90,7 +94,6 @@ services:
       wordpress:
         condition: service_healthy
     restart: unless-stopped
-    stop_signal: SIGKILL
     healthcheck:
       test: ["CMD-SHELL", "netstat", "-ln", "|", "grep :21"]
       interval: 30s
@@ -107,14 +110,10 @@ services:
     
     networks:
       - inception
-    
-    depends_on:
-      wordpress:
-        condition: service_healthy
 
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
       interval: 30s
       timeout: 10s
       retries: 5
@@ -138,7 +137,6 @@ services:
       timeout: 10s
       retries: 5
       start_period: 40s
-    stop_signal: SIGKILL
 
   website:
     container_name: website
@@ -152,9 +150,37 @@ services:
       timeout: 10s
       retries: 5
       start_period: 40s
-    stop_signal: SIGKILL
     ports:
      - "443"
+
+  cadvisor:
+    container_name: cadvisor
+    build: ./requirements/cadvisor/
+    networks:
+      - inception
+    restart: unless-stopped
+    privileged: true
+    devices:
+      - /dev/kmsg
+    secrets:
+      - cert_secret
+      - cert_key_secret
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    ports:
+      - "8081"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/metrics"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+    
 
 volumes:
   wordpress_data:
@@ -188,6 +214,8 @@ secrets:
     file: ../secrets/db_root_password.txt
   db_password:
     file: ../secrets/db_password.txt
+  vault_secret:
+    file: ../secrets/vault_secret.txt
   
 
 networks:

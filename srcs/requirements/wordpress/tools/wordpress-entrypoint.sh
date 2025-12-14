@@ -37,14 +37,49 @@ if [ ! -f wp-config.php ]; then
         --admin_email="${WP_ADMIN_EMAIL}" \
         --allow-root
     
+
+    sed -i 's/listen = 127.0.0.1:9000/listen = 9000/g' /etc/php*/php-fpm.d/www.conf
+    sed -i 's/user = nobody/user = wpuser/g' /etc/php*/php-fpm.d/www.conf
+    sed -i 's/group = nobody/group = wpuser/g' /etc/php*/php-fpm.d/www.conf
+
+    echo "Configuring PHP upload limits..."
+    sed -i 's/upload_max_filesize = .*/upload_max_filesize = 64M/g' /etc/php*/php.ini
+    sed -i 's/post_max_size = .*/post_max_size = 64M/g' /etc/php*/php.ini
+    sed -i 's/max_execution_time = .*/max_execution_time = 300/g' /etc/php*/php.ini
+
+
+    echo "Configuring Redis settings in wp-config.php..."
+    wp config set WP_REDIS_HOST 'redis' --allow-root || echo "Failed to set WP_REDIS_HOST"
+    wp config set WP_REDIS_PORT 6379 --raw --allow-root || echo "Failed to set WP_REDIS_PORT"
+    wp config set WP_REDIS_PASSWORD "${REDIS_PASSWORD}" --allow-root || echo "Failed to set WP_REDIS_PASSWORD"
+    wp config set WP_CACHE_KEY_SALT 'your-unique-site-salt' --allow-root || echo "Failed to set WP_CACHE_KEY_SALT"
+    wp config set WP_CACHE true --raw --allow-root || echo "Failed to set WP_CACHE"
+
+    echo "Configuring FTP settings in wp-config.php..."
+    wp config set FTP_HOST 'ftp' --allow-root || echo "Failed to set FTP_HOST"
+    wp config set FTP_USER 'ftpuser' --allow-root || echo "Failed to set FTP_USER"
+    wp config set FTP_PASS "${FTP_USER_PASSWORD}" --allow-root || echo "Failed to set FTP_PASS"
+    wp config set FS_METHOD 'direct' --allow-root || echo "Failed to set FS_METHOD"
+
+    wp plugin is-installed redis-cache --allow-root || wp plugin install redis-cache --allow-root
+    wp plugin activate redis-cache --allow-root
+    wp redis enable --allow-root || echo "Failed to enable Redis object cache"
+
+    echo "Setting file permissions..."
+    chown -R 1000:1000 /var/www/html
+    chmod -R 755 /var/www/html
+    chmod -R 775 /var/www/html/wp-content
+    wp theme install silverstorm --activate --allow-root
+    wp plugin install colibri-page-builder --activate --allow-root
+
     echo "WordPress installation complete!"
 else
     echo "WordPress already installed, skipping setup..."
 fi
 
-sed -i 's/listen = 127.0.0.1:9000/listen = 9000/g' /etc/php*/php-fpm.d/www.conf
-
-wp theme install inspiro --activate --allow-root
+while ! nc -z redis 6379; do
+    sleep 1
+done
 
 echo "Starting PHP-FPM..."
 exec php-fpm83 -F
