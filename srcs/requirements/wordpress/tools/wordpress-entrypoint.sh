@@ -37,6 +37,7 @@ if [ ! -f wp-config.php ]; then
         --admin_email="${WP_ADMIN_EMAIL}" \
         --allow-root
     
+    wp user create "${WP_USER}" "${WP_USER_EMAIL}" --role=author --user_pass="${WP_USER_PASSWORD}" --allow-root || echo "Failed to create regular user"
 
     sed -i 's/listen = 127.0.0.1:9000/listen = 9000/g' /etc/php*/php-fpm.d/www.conf
     sed -i 's/user = nobody/user = wpuser/g' /etc/php*/php-fpm.d/www.conf
