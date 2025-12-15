@@ -4,7 +4,7 @@ set -e
 
 echo "Starting FTP server configuration..."
 echo "Setting password for ftpuser..."
-echo "ftpuser:$FTP_USER_PASSWORD" | chpasswd
+echo "ftpuser:$(cat /run/secrets/ftp_secret)" | chpasswd
 
 chown -R ftpuser:ftpuser /var/www/wordpress
 

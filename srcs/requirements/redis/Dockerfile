@@ -9,4 +9,3 @@ RUN chmod +x /usr/bin/redis-entrypoint.sh
 EXPOSE 6379
 
 ENTRYPOINT [ "/usr/bin/redis-entrypoint.sh" ]
-# CMD ["--bind", "0.0.0.0", "--protected-mode", "no"]

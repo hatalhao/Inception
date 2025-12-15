@@ -22,7 +22,7 @@ The project is built around Docker images defined in `srcs/requirements/*/Docker
 ### Sources included
 - `srcs/docker-compose.yml`: service definitions, network, volumes, secrets
 - `srcs/requirements/*`: per-service Dockerfiles and config/entrypoint scripts
-- `secrets/`: secret files mounted via Docker secrets (and/or used to populate environment variables)
+- `secrets/`: secret files mounted via Docker secrets (credentials/keys are stored here, not in `.env`)
 - `Makefile`: convenience targets to build/up/down/clean/logs
 
 ### Main design choices
@@ -38,9 +38,9 @@ The project is built around Docker images defined in `srcs/requirements/*/Docker
 - For this project, Docker is a good fit because the services are independent processes that benefit from repeatable builds and easy orchestration.
 
 #### Secrets vs Environment Variables
-- **Environment variables** are convenient for non-sensitive configuration, but can leak via process inspection, logs, and misconfiguration; they also tend to get copied around (shell history, CI logs).
+- **Environment variables** are convenient for non-sensitive configuration, but are not a good place for credentials (they can leak via process inspection, logs, and misconfiguration; they also tend to get copied around in shell history/CI logs).
 - **Docker secrets** mount sensitive values as files under `/run/secrets/*`, avoiding embedding them in images and making it easier to control access per service.
-- This repository uses Compose **secrets** (see `secrets:` in `srcs/docker-compose.yml`) and also uses **environment variables** for runtime configuration. A common approach is: keep *non-sensitive* config in `.env`, keep *sensitive* values in `secrets/`, and never commit real secrets.
+- In this project, **credentials are stored in `secrets/` and injected as Docker secrets**; `.env` is intended only for non-sensitive configuration (domain, usernames, emails, database name, etc.).
 
 #### Docker Network vs Host Network
 - **Host network** removes network isolation (containers share the host network stack); it’s simpler but increases the blast radius and port-collision risk.
@@ -60,26 +60,21 @@ The project is built around Docker images defined in `srcs/requirements/*/Docker
 ### 1) Configure environment variables
 `srcs/docker-compose.yml` references variables like `${DOMAIN_NAME}`, `${MYSQL_USER}`, `${WP_ADMIN_USER}`, etc. The simplest setup is to create a `.env` file at the repository root (Docker Compose reads it automatically when run from the root).
 
-Example skeleton (adjust values to your needs):
+This project expects **no credentials** in `.env` — keep passwords/keys in `secrets/` (see next step).
+
+Example skeleton (non-sensitive values only):
 ```bash
 cat > .env << 'EOF'
 DOMAIN_NAME=hatalhao.42.fr
 
 MYSQL_DATABASE=wordpress
 MYSQL_USER=wp_user
-MYSQL_PASSWORD=change_me
-MYSQL_ROOT_PASSWORD=change_me_too
 
 WP_ADMIN_USER=admin
-WP_ADMIN_PASSWORD=change_me
 WP_ADMIN_EMAIL=admin@example.com
 
 WP_USER=user
-WP_USER_PASSWORD=change_me
 WP_USER_EMAIL=user@example.com
-
-REDIS_PASSWORD=change_me
-FTP_USER_PASSWORD=change_me
 EOF
 ```
 
@@ -91,9 +86,18 @@ mkdir -p "$HOME/data/wordpress" "$HOME/data/mariadb"
 ```
 
 ### 3) Provide required secret files
-`srcs/docker-compose.yml` mounts several secrets (certificate, DB passwords, Redis/FTP secrets, etc.). Ensure the referenced files exist under `secrets/` with the expected names.
+`srcs/docker-compose.yml` mounts secrets from the `secrets/` directory. Ensure these files exist (filenames must match exactly):
 
-Tip: check what is required by looking at the `secrets:` section in `srcs/docker-compose.yml`.
+- `secrets/myCA.crt`
+- `secrets/myCA.key`
+- `secrets/db_root_password.txt`
+- `secrets/db_password.txt`
+- `secrets/wordpress_admin_secret.txt`
+- `secrets/wordpress_user_secret.txt`
+- `secrets/redis_secret`
+- `secrets/ftp_secret`
+
+Tip: the authoritative list is the `secrets:` section in `srcs/docker-compose.yml`.
 
 ### 4) Build and run
 ```bash

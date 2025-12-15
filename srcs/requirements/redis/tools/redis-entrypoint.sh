@@ -2,4 +2,4 @@
 
 set -e
 
-exec redis-server --protected-mode no --requirepass "${REDIS_PASSWORD}"
+exec redis-server --protected-mode no --requirepass "$(cat /run/secrets/redis_secret)"

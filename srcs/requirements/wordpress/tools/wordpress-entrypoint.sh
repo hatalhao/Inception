@@ -13,13 +13,13 @@ if [ ! -f wp-config.php ]; then
     
     echo "Downloading WordPress core..."
     php -d memory_limit=512M /usr/local/bin/wp core download --allow-root
-    
+
     echo "Creating wp-config.php..."
     wp config create \
         --dbname="${WORDPRESS_DB_NAME}" \
         --dbuser="${WORDPRESS_DB_USER}" \
-        --dbpass="${WORDPRESS_DB_PASSWORD}" \
-        --dbhost="${MYSQL_DATABASE}" \
+        --dbpass="$(cat /run/secrets/db_password)" \
+        --dbhost="${MYSQL_HOST}" \
         --allow-root || echo "Failed to create wp-config.php"
     
     echo "Installing WordPress site..."
@@ -27,12 +27,11 @@ if [ ! -f wp-config.php ]; then
         --url="https://${DOMAIN_NAME}" \
         --title="Inception WordPress" \
         --admin_user="${WP_ADMIN_USER}" \
-        --admin_password="${WP_ADMIN_PASSWORD}" \
+        --admin_password="$(cat /run/secrets/wordpress_admin_secret)" \
         --admin_email="${WP_ADMIN_EMAIL}" \
         --allow-root || echo "Failed to install WordPress core"
     
-    wp user create "${WP_USER}" "${WP_USER_EMAIL}" --role=author --user_pass="${WP_USER_PASSWORD}" --allow-root || echo "Failed to create regular user"
-
+    wp user create "${WP_USER}" "${WP_USER_EMAIL}" --role=author --user_pass="$(cat /run/secrets/wordpress_user_secret)" --allow-root || echo "Failed to create regular user"
     sed -i 's/listen = 127.0.0.1:9000/listen = 9000/g' /etc/php*/php-fpm.d/www.conf || echo "Failed to set PHP-FPM listen address"
     sed -i 's/user = nobody/user = wpuser/g' /etc/php*/php-fpm.d/www.conf || echo "Failed to set PHP-FPM user"
     sed -i 's/group = nobody/group = wpuser/g' /etc/php*/php-fpm.d/www.conf || echo "Failed to set PHP-FPM group"
@@ -46,14 +45,14 @@ if [ ! -f wp-config.php ]; then
     echo "Configuring Redis settings in wp-config.php..."
     wp config set WP_REDIS_HOST 'redis' --allow-root || echo "Failed to set WP_REDIS_HOST"
     wp config set WP_REDIS_PORT 6379 --raw --allow-root || echo "Failed to set WP_REDIS_PORT"
-    wp config set WP_REDIS_PASSWORD "${REDIS_PASSWORD}" --allow-root || echo "Failed to set WP_REDIS_PASSWORD"
+    wp config set WP_REDIS_PASSWORD "$(cat /run/secrets/redis_secret)" --allow-root || echo "Failed to set WP_REDIS_PASSWORD"
     wp config set WP_CACHE_KEY_SALT 'your-unique-site-salt' --allow-root || echo "Failed to set WP_CACHE_KEY_SALT"
     wp config set WP_CACHE true --raw --allow-root || echo "Failed to set WP_CACHE"
 
     echo "Configuring FTP settings in wp-config.php..."
     wp config set FTP_HOST 'ftp' --allow-root || echo "Failed to set FTP_HOST"
     wp config set FTP_USER 'ftpuser' --allow-root || echo "Failed to set FTP_USER"
-    wp config set FTP_PASS "${FTP_USER_PASSWORD}" --allow-root || echo "Failed to set FTP_PASS"
+    wp config set FTP_PASS "$(cat /run/secrets/ftp_secret)" --allow-root || echo "Failed to set FTP_PASS"
     wp config set FS_METHOD 'direct' --allow-root || echo "Failed to set FS_METHOD"
 
     wp plugin is-installed redis-cache --allow-root || wp plugin install redis-cache --allow-root
