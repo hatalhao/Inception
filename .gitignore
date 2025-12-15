@@ -2,7 +2,7 @@
 *.log
 .gitignore
 *.pdf
-secrets/
+secrets/*
 *.txt
 *.pem
 *.key
