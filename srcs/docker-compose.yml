@@ -165,12 +165,12 @@ services:
     privileged: true
     devices:
       - /dev/kmsg
-    secrets:
-      - cert_secret
-      - cert_key_secret
+    # secrets:
+    #   - cert_secret
+    #   - cert_key_secret
     volumes:
       - /:/rootfs:ro
-      - /var/run:/var/run
+      - /var/run:/var/run:ro
       - /sys:/sys:ro
       - /var/lib/docker/:/var/lib/docker:ro
       - /dev/disk/:/dev/disk:ro
@@ -200,7 +200,6 @@ volumes:
       o: bind
       device: /home/${USER}/data/mariadb
 
-# Will need to add secrets
 
 secrets:
   ftp_secret:
@@ -208,9 +207,9 @@ secrets:
   redis_secret:
     file: ../secrets/redis_secret
   wordpress_user_secret:
-    file: ../secrets/wordpress_user_secret
+    file: ../secrets/wordpress_user_secret.txt
   wordpress_admin_secret:
-    file: ../secrets/wordpress_admin_secret
+    file: ../secrets/wordpress_admin_secret.txt
   cert_secret:
     file: ../secrets/myCA.crt
   cert_key_secret:
