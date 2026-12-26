@@ -1,10 +1,10 @@
 .env
 *.log
-.gitignore
 *.pdf
 secrets/*
-*.txt
+!secrets/README.md
 *.pem
 *.key
 *.crt
-
+.vscode/
+.DS_Store
