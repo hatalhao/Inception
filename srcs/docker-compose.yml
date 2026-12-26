@@ -20,7 +20,7 @@ services:
       wordpress:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "--cacert", "/run/secrets/cert_secret", "https://hatalhao.42.fr"]
+      test: ["CMD-SHELL", "curl --fail --cacert /run/secrets/cert_secret https://$${DOMAIN_NAME} || exit 1"]
       interval: 1m30s
       timeout: 30s
       retries: 5
@@ -41,7 +41,7 @@ services:
     networks:
       - inception
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$(cat /run/secrets/db_root_password)"]
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p\"$$(cat /run/secrets/db_root_password)\" || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 5
@@ -101,7 +101,7 @@ services:
         condition: service_healthy
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "netstat", "-ln", "|", "grep :21"]
+      test: ["CMD-SHELL", "netstat -ln | grep -q ':21' || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 5
@@ -116,7 +116,7 @@ services:
       - inception
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "redis-cli", "-a", "$(cat /run/secrets/redis_secret)", "ping"]
+      test: ["CMD-SHELL", "redis-cli -a \"$$(cat /run/secrets/redis_secret)\" ping || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 5
